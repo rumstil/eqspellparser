@@ -38,6 +38,7 @@ namespace EQSpellParser
         LS,
         TOB,
         SoR,
+        FoF,
     }
 
     public enum AAExpansionLong
@@ -75,5 +76,6 @@ namespace EQSpellParser
         Laurions_Song,
         The_Outer_Brood,
         Shattering_of_Ro,
+        Favors_of_Fortune,
     }
 }
