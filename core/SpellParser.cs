@@ -229,6 +229,18 @@ namespace EQSpellParser
             return Single.Parse(s, CultureInfo.InvariantCulture);
         }
 
+        static long ParseLong(string s)
+        {
+            if (s == "" || s == "0" || s[0] == '.')
+                return 0;
+
+            // strip decimals. i.e. floor()
+            s = Regex.Replace(s, @"\..+", "");
+
+            Int64.TryParse(s, out long result);
+            return result;
+        }
+
         static int ParseInt(string s)
         {
             if (s == "" || s == "0" || s[0] == '.')

@@ -241,10 +241,10 @@ namespace EQSpellParser
 
                 int i = ParseInt(slotfields[0]) - 1;
                 int spa = ParseInt(slotfields[1]);
-                int base1 = ParseInt(slotfields[2]);
+                long base1 = ParseLong(slotfields[2]);
                 int base2 = ParseInt(slotfields[3]);
                 int calc = ParseInt(slotfields[4]);
-                int max = ParseInt(slotfields[5]);
+                long max = ParseLong(slotfields[5]);
 
                 // unused slot, no more to follow
                 if (spa == 254)
