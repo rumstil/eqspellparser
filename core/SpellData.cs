@@ -12,9 +12,9 @@ namespace EQSpellParser
     public sealed class SpellSlot
     {
         public int SPA;
-        public int Base1;
+        public long Base1;
         public int Base2;
-        public int Max;
+        public long Max;
         public int Calc;
         public string Desc;
 
@@ -161,7 +161,7 @@ namespace EQSpellParser
         /// TODO: this should be a static function but it makes references to spell attributes like ID, Skill, Extra, 
         /// DurationTicks and in a few cases even modifies the Mana attribute.
         /// </summary>
-        public string ParseEffect(int spa, int base1, int base2, int max, int calc, int level = MAX_LEVEL)
+        public string ParseEffect(int spa, long base1, int base2, long max, int calc, int level = MAX_LEVEL)
         {
             if (level < 1 || level > MAX_LEVEL)
                 level = MAX_LEVEL;
@@ -340,9 +340,9 @@ namespace EQSpellParser
                     return "Levitate" + (base2 == 1 ? " While Moving" : "");
                 case 58:
                     value = (base1 << 16) + base2 + (max * 1000);
-                    if (Enum.IsDefined(typeof(SpellIllusion), value))
-                        return String.Format("Illusion: {0}", Spell.FormatEnum((SpellIllusion)value));
-                    return String.Format("Illusion: {0}", Spell.FormatEnum((SpellIllusion)base1)) + (base2 > 0 ? String.Format(" ({0})", base2) : "");
+                    if (Enum.IsDefined(typeof(SpellIllusion), (int)value))
+                        return String.Format("Illusion: {0}", Spell.FormatEnum((SpellIllusion)(int)value));
+                    return String.Format("Illusion: {0}", Spell.FormatEnum((SpellIllusion)(int)base1)) + (base2 > 0 ? String.Format(" ({0})", base2) : "");
                 case 59:
                     return Spell.FormatCount("Damage Shield", -value);
                 case 61:
@@ -1044,7 +1044,7 @@ namespace EQSpellParser
                     return Spell.FormatPercent("Damage When Shield Equipped", base1);
                 case 350:
                     if (base1 > Mana)
-                        Mana = base1; // hack
+                        Mana = (int)base1; // hack
                     return String.Format("Mana Burn up to {0} Damage", base1 * -base2 / 10);
                 case 351:
                     // the actual aura spell effect reference doesn't seem to be stored in the spell file so we have to handle this SPA
@@ -1246,7 +1246,7 @@ namespace EQSpellParser
                 case 400:
                     // e.g. Channels the power of sunlight, consuming up to #1 mana to heal your group.
                     // this effect doesn't cause hate - it was added to divine arb as a non-aggro heal
-                    Mana = base1; // a bit misleading since the spell will cast with 0 mana and scale the heal
+                    Mana = (int)base1; // a bit misleading since the spell will cast with 0 mana and scale the heal
                     Target = SpellTarget.Caster_Group; // total hack but makes sense for current spells
                     return String.Format("Increase Current HP by up to {0} ({1} HP per 1 Mana)", Math.Abs(Math.Floor(base1 * base2 / 10f)), Math.Abs(base2 / 10f));
                 case 401:
@@ -1698,7 +1698,7 @@ namespace EQSpellParser
         /// <summary>
         /// Calculate a level/tick scaled value.
         /// </summary>
-        public static int CalcValue(int calc, int base1, int max, int tick, int ID, int level = MAX_LEVEL)
+        public static long CalcValue(int calc, long base1, long max, int tick, int ID, int level = MAX_LEVEL)
         {
             if (calc == 0)
                 return base1;
@@ -1710,7 +1710,7 @@ namespace EQSpellParser
                 return base1;
             }
 
-            int change = 0;
+            long change = 0;
 
             switch (calc)
             {
@@ -1857,7 +1857,7 @@ namespace EQSpellParser
                     break;
             }
 
-            int value = Math.Abs(base1) + change;
+            long value = Math.Abs(base1) + change;
 
             if (max != 0 && value > Math.Abs(max))
                 value = Math.Abs(max);
@@ -1871,11 +1871,11 @@ namespace EQSpellParser
         /// <summary>
         /// Calculate the min/max values for a scaled value.
         /// </summary>
-        public static string CalcValueRange(int calc, int base1, int max, int spa, int duration, int ID, int level = MAX_LEVEL)
+        public static string CalcValueRange(int calc, long base1, long max, int spa, int duration, int ID, int level = MAX_LEVEL)
         {
-            int start = CalcValue(calc, base1, max, 1, ID, level);
+            long start = CalcValue(calc, base1, max, 1, ID, level);
             var x = CalcValue(calc, base1, max, duration, ID, level);
-            int finish = Math.Abs(CalcValue(calc, base1, max, duration, level));
+            long finish = Math.Abs(CalcValue(calc, base1, max, duration, level));
 
             string type = Math.Abs(start) < Math.Abs(finish) ? "Growing" : "Decaying";
 
@@ -2300,9 +2300,9 @@ namespace EQSpellParser
                     return null;
 
                 var id = 0;
-                if (token[1] == DESC_BASE1) id = spell.Slots[i].Base1;
+                if (token[1] == DESC_BASE1) id = (int)spell.Slots[i].Base1;
                 if (token[1] == DESC_BASE2) id = spell.Slots[i].Base2;
-                if (token[1] == DESC_MAX) id = spell.Slots[i].Max;
+                if (token[1] == DESC_MAX) id = (int)spell.Slots[i].Max;
 
                 // first spell in group is stored using negative IDs
                 if (token.EndsWith("+G"))
@@ -2321,13 +2321,13 @@ namespace EQSpellParser
                 if (i < 0 || i >= spell.Slots.Count || spell.Slots[i] == null)
                     return null;
 
-                var value = 0;
+                long value = 0;
                 if (token[0] == DESC_BASE1) value = spell.Slots[i].Base1;
                 if (token[0] == DESC_BASE2) value = spell.Slots[i].Base2;
                 if (token[0] == DESC_MAX) value = spell.Slots[i].Max;
 
                 if (token.EndsWith("+S"))
-                    return Spell.FormatEnum((SpellSkill)value);
+                    return Spell.FormatEnum((SpellSkill)(int)value);
 
                 // sanity check for bad data
                 if (value == Int32.MinValue || value == Int32.MaxValue)
@@ -2553,12 +2553,12 @@ namespace EQSpellParser
             //return new TimeSpan(0, 0, (int)seconds).ToString();
         }
 
-        private static string FormatCount(string name, int value)
+        private static string FormatCount(string name, long value)
         {
             return String.Format("{0} {1} by {2}", value < 0 ? "Decrease" : "Increase", name, Math.Abs(value));
         }
 
-        private static string FormatCountRange(string name, int value, int startValue, int endValue)
+        private static string FormatCountRange(string name, long value, long startValue, long endValue)
         {
             return String.Format("{0} {1} by {2} to {3}", value < 0 ? "Decrease" : "Increase", name, startValue, endValue);
         }
@@ -2568,12 +2568,12 @@ namespace EQSpellParser
             return String.Format("{0} {1} by {2:0.##}%", value < 0 ? "Decrease" : "Increase", name, Math.Abs(value));
         }
 
-        private static string FormatPercentRange(string name, int min, int max)
+        private static string FormatPercentRange(string name, long min, long max)
         {
             return FormatPercentRange(name, min, max, false);
         }
 
-        private static string FormatPercentRange(string name, int min, int max, bool negate)
+        private static string FormatPercentRange(string name, long min, long max, bool negate)
         {
             if (min < 0)
             {
@@ -2582,7 +2582,7 @@ namespace EQSpellParser
                 if (min < max)
                 {
                     //return String.Format("{0} {1}", min, max);
-                    int temp = min;
+                    long temp = min;
                     min = max;
                     max = temp;
                 }
